@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Guileless Bopomofo
+  ~ Copyright (C) 2025.  YOU, Hui-Hong <hiroshi@miyabi-hiroshi.com>
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<resources>
+    <string name="app_name">樸實注音鍵盤</string>
+    <string name="display_name_bopomofo_keyboard_ime">注音符號</string>
+    <string name="libchewing_init_fail">無法成功初始化新酷音程式庫： %1$s</string>
+    <string name="hintEditTextTestTextInput">請在此測試輸入文字</string>
+    <string name="chewing_data_files_status">新酷音程式庫資料檔狀態：</string>
+    <string name="engineering_mode_label">工程模式</string>
+    <string name="general_settings_label">一般設定</string>
+    <string name="bopomofo_keyboard_layout">注音鍵盤排列方式</string>
+    <string name="bopomofo_keyboard_layout_description">選擇偏好的注音鍵盤排列方式</string>
+    <string name="bopomofo_keyboard_layout_dachen">大千</string>
+    <string name="bopomofo_keyboard_layout_hsu">許氏鍵盤</string>
+    <string name="bopomofo_keyboard_layout_eten26">倚天26鍵</string>
+    <string name="guileless_bopomofo_inputservice_status">樸實注音鍵盤服務啟用狀態</string>
+    <string name="guileless_bopomofo_service_status">目前的樸實注音鍵盤服務狀態：</string>
+    <string name="guileless_bopomofo_service_status_description">偵測目前的樸實注音鍵盤服務啟用狀態</string>
+    <string name="service_is_enabled">啟用</string>
+    <string name="service_is_disabled">尚未啟用</string>
+    <string name="launch_input_method_system_settings">開啟系統鍵盤管理設定</string>
+    <string name="applcation_version_label">應用程式版本</string>
+    <string name="fullscreen_mode_setting_title">使用全螢幕編輯</string>
+    <string name="fullscreen_mode_setting_description">是否讓鍵盤以全螢幕方式運作</string>
+    <string name="fullscreen_when_in_landscape_setting_switch">當畫面橫置時，啟用全螢幕模式？</string>
+    <string name="fullscreen_when_in_portrait_setting_switch">當畫面直立時，啟用全螢幕模式？</string>
+    <string name="back_to_main_layout">回到鍵盤</string>
+    <string name="space_as_selection_key">把空白鍵當成候選字詞快速鍵</string>
+    <string name="space_as_selection_key_description">如果啟用本功能，按下空白鍵會立即開啟「預編輯緩衝區」最尾端字詞的候選字詞列表</string>
+    <string name="space_as_selection_key_switch_label">把空白鍵當成候選字詞快速鍵？</string>
+    <string name="rearward_phrase_choice">從後方往前選詞</string>
+    <string name="rearward_phrase_choice_switch">從後方往前選詞？</string>
+    <string name="rearward_phrase_choice_description">如果啟用本功能，會從游標處向前選詞</string>
+    <string name="haptic_feedback_strength">按鍵觸感力道</string>
+    <string name="haptic_feedback_strength_description">調整字符鍵的按鍵觸感力道，實際效果依不同機種而有差異。設定值若為 0 則會關閉按鍵觸感效果。</string>
+    <string name="current_mode">模式：</string>
+    <string name="mode_bopomofo">注音</string>
+    <string name="mode_alphanumerical">英數</string>
+    <string name="physical_keyboard_settings">實體鍵盤設定</string>
+    <string name="enable_physical_keyboard_description">使用實體鍵盤（藍牙、USB 或是裝置內建），如果啟用本功能，介面會由原本顯示軟體鍵盤改為只顯示精簡外觀</string>
+    <string name="tips_using_physical_keyboard">使用實體鍵盤時，按下 <b>左 Shift</b> + <b>空白鍵</b> 可切換注音與英數字輸入模式；按下 <b>左 Alt</b> + <b>I</b> 可選擇切換其他輸入法；按下 <b>Alt</b> + <b>Space</b> 切換全形、半形。</string>
+    <string name="physical_selection_keys">實體候選字詞選擇鍵</string>
+    <string name="keybutton_popup_image">現在按下的按鍵</string>
+    <string name="key_button_height_label">調整按鍵高度</string>
+    <string name="key_button_height_description">調整按鍵高度（預設高度：52dp）</string>
+    <string name="switch_display_hsu_qwerty_layout">使用許氏鍵盤排列時，顯示 QWERTY 鍵帽？</string>
+    <string name="switch_display_eten26_qwerty_layout">使用倚天26鍵盤排列時，顯示 QWERTY 鍵帽？</string>
+    <string name="user_interface_settings">操作介面設定</string>
+    <string name="haptic_feedback_strength_setting">%1$d 級強度</string>
+    <string name="key_button_height_setting">%1$ddp</string>
+    <string name="setting_apply_same_haptic_feedback_strength_to_function_buttons">讓功能鍵採用與字符鍵同樣的觸感力道設定？</string>
+    <string name="text_view_setting_ime_switch">切換輸入法</string>
+    <string name="text_view_setting_description_ime_switch">調整輸入法切換鍵的作用方式，是按一下還是兩下</string>
+    <string name="switch_setting_ime_switch">設定為「按兩下」切換到下一個輸入法？</string>
+    <string name="bopomofo_keyboard_layout_eten41">倚天41鍵</string>
+    <string name="please_enable_guileless_bopomofo_first">請先啟用樸實注音鍵盤</string>
+    <string name="labelHardwareKeyboardType">硬體（實體）鍵盤形式：</string>
+    <string name="labelHardwareKeyboardHiddenStatus">硬體（實體）鍵盤目前隱藏（收折）狀態：</string>
+    <string name="chewing_data_files_status_ok">正常</string>
+    <string name="chewing_data_files_status_error">錯誤！</string>
+    <string name="hardware_keyboard_type_qwerty">QWERTY</string>
+    <string name="hardware_keyboard_type_12key">12 鍵</string>
+    <string name="hardware_keyboard_type_unknown_or_missing">未知或者查無裝置</string>
+    <string name="hardware_keyboard_hidden_status_no">未隱藏</string>
+    <string name="hardware_keyboard_hidden_status_yes">隱藏中</string>
+    <string name="hardware_keyboard_hidden_status_undefined">未定義的隱藏狀態</string>
+    <string name="hardware_keyboard_hidden_status_unknown">未知的狀態</string>
+    <string name="user_preferred_hardware_keyboard_yes">是</string>
+    <string name="user_preferred_hardware_keyboard_no">否</string>
+    <string name="user_preferred_hardware_keyboard_unknown">未知</string>
+    <string name="full_width_mode">全形</string>
+    <string name="half_width_mode">半形</string>
+    <string name="shape_mode_changed">全形半形切換： %1$s</string>
+    <string name="app_version">%1$s （新酷音函式庫版本 %2$s）</string>
+    <string name="textViewSettingsConversionEngines">選擇注音轉換漢字模式引擎</string>
+    <string name="textViewSettingsDescriptionConversionEngines">選擇以下一種注音轉換漢字模式引擎</string>
+    <string name="radioButtonSimpleConversionEngine">簡易（不自動斷詞，懷念的ㄅ半最對味）</string>
+    <string name="radioButtonChewingConversionEngine">新酷音預設（自動斷詞，但是要拼出完整聲母、介音、韻母，類似微軟新注音）</string>
+    <string name="radioButtonFuzzyChewingConversionEngine">模糊比對式（自動斷詞，不需拼出完整聲母、介音、韻母）</string>
+    <string name="textViewSettingsConversionEnginesPhysical">使用實體鍵盤時的注音轉換漢字模式引擎</string>
+    <string name="textViewSettingsDescriptionConversionEnginesPhysical">當有實體鍵盤連接時，採用以下這種注音轉換漢字模式引擎</string>
+    <string name="capsLockIsOn">按到大寫鎖定鍵了</string>
+    <string name="capsLockIsOff">解除大寫鎖定</string>
+    <string name="hintEditTextTestNumberInput">請在此測試輸入數字</string>
+    <string name="switch_setting_enable_ime_switch">顯示輸入法切換按鍵？</string>
+    <string name="textViewCurrentWidthModeValue">(width mode)</string>
+    <string name="physical_bopomofo_keyboard_layout">實體鍵盤的注音鍵盤排列方式</string>
+    <string name="bopomofo_keyboard_layout_ibm">IBM\t\t</string>
+    <string name="bopomofo_keyboard_layout_gin_yieh">精業</string>
+    <string name="bopomofo_keyboard_layout_dvorak">Dvorak 大千</string>
+    <string name="bopomofo_keyboard_layout_dvorak_hsu">Dvorak 許氏</string>
+    <string name="bopomofo_keyboard_layout_dachen26">大千26鍵</string>
+    <string name="bopomofo_keyboard_layout_hanyu_pinyin">漢語拼音</string>
+    <string name="bopomofo_keyboard_layout_thl_pinyin">台灣華語羅馬拼音</string>
+    <string name="bopomofo_keyboard_layout_mps2_pinyin">國語注音符號第二式</string>
+    <string name="bopomofo_keyboard_layout_carpalx">CarpalX 鍵盤排列</string>
+    <string name="bopomofo_keyboard_layout_colemak_dh_ansi">Colemak-DH ANSI 鍵盤排列</string>
+    <string name="bopomofo_keyboard_layout_colemak_dh_orth">Colemak-DH Ortholinear 鍵盤排列</string>
+    <string name="bopomofo_keyboard_layout_colemak">Colemak 鍵盤排列</string>
+    <string name="bopomofo_keyboard_layout_workman">Workman 鍵盤排列</string>
+    <string name="user_phrase_manager_title">使用者詞彙管理</string>
+    <string name="user_phrase_manager_description">檢視、新增或刪除您自訂的使用者詞彙</string>
+    <string name="manage_user_phrases">管理使用者詞彙</string>
+    <string name="no_user_phrases">尚無使用者詞彙</string>
+    <string name="search_user_phrases_hint">搜尋詞彙或注音</string>
+    <string name="search_user_phrases_no_results">找不到符合的詞彙</string>
+    <string name="add_user_phrase">新增</string>
+    <string name="delete_user_phrase">刪除</string>
+    <string name="delete_user_phrase_title">刪除使用者詞彙</string>
+    <string name="delete_user_phrase_message">確定要刪除「%1$s」嗎？</string>
+    <string name="user_phrase_input_hint">詞彙（例如：樸實注音）</string>
+    <string name="bopomofo_input_hint">注音（例如：ㄆㄨˇ ㄕˊ ㄓㄨˋ ㄧㄣ）</string>
+    <string name="user_phrase_input_empty">請輸入詞彙與注音</string>
+    <string name="user_phrase_add_failed">新增使用者詞彙失敗</string>
+    <string name="backup_user_phrases">備份</string>
+    <string name="restore_user_phrases">還原</string>
+    <string name="backup_success">已備份 %1$d 筆使用者詞彙</string>
+    <string name="backup_failed">備份使用者詞彙失敗</string>
+    <string name="restore_confirm_message">從備份檔還原 %1$d 筆使用者詞彙？</string>
+    <string name="restore_success">已還原 %1$d 筆使用者詞彙</string>
+    <string name="restore_failed">還原使用者詞彙失敗</string>
+    <string name="restore_no_data">檔案中找不到有效的使用者詞彙</string>
+    <string name="restore_invalid_file">無效的備份檔案</string>
+    <string name="restore_invalid_header">檔案格式無效：缺少或不正確的標頭列</string>
+    <string name="restore_malformed_row">第 %1$d 列資料格式異常，已拒絕匯入</string>
+    <string name="restore_invalid_bopomofo">第 %1$d 列的注音資料無效，已拒絕匯入</string>
+    <string name="reset_user_phrase_data">重設</string>
+    <string name="reset_user_phrase_data_confirm_first">這將會刪除所有使用者詞彙與自動學習的歷史紀錄，此操作無法復原。確定要繼續嗎？</string>
+    <string name="reset_user_phrase_data_confirm_second">這是最後確認。所有使用者詞彙與自動學習的歷史紀錄將被永久刪除，確定要執行嗎？</string>
+    <string name="reset_user_phrase_data_done">使用者詞彙資料已重設</string>
+    <string name="analyze_bopomofo">分析注音</string>
+    <string name="analyze_bopomofo_hint">先輸入詞彙，再按「分析注音」自動推薦注音讀法，或是在下方直接輸入注音。</string>
+    <string name="analyze_bopomofo_no_results">無法找到此詞彙的注音讀法</string>
+    <string name="analyze_bopomofo_select">請選擇一組注音讀法：</string>
+    <string-array name="on_screen_bopomofo_keyboard_layouts">
+        <item>@string/bopomofo_keyboard_layout_dachen</item>
+        <item>@string/bopomofo_keyboard_layout_hsu</item>
+        <item>@string/bopomofo_keyboard_layout_eten26</item>
+        <item>@string/bopomofo_keyboard_layout_eten41</item>
+        <item>@string/bopomofo_keyboard_layout_dachen26</item>
+    </string-array>
+    <string-array name="physical_bopomofo_keyboard_layouts">
+        <item>@string/bopomofo_keyboard_layout_dachen</item>
+        <item>@string/bopomofo_keyboard_layout_hsu</item>
+        <item>@string/bopomofo_keyboard_layout_ibm</item>
+        <item>@string/bopomofo_keyboard_layout_gin_yieh</item>
+        <item>@string/bopomofo_keyboard_layout_eten41</item>
+        <item>@string/bopomofo_keyboard_layout_eten26</item>
+        <item>@string/bopomofo_keyboard_layout_dvorak</item>
+        <item>@string/bopomofo_keyboard_layout_dvorak_hsu</item>
+        <item>@string/bopomofo_keyboard_layout_dachen26</item>
+        <item>@string/bopomofo_keyboard_layout_hanyu_pinyin</item>
+        <item>@string/bopomofo_keyboard_layout_thl_pinyin</item>
+        <item>@string/bopomofo_keyboard_layout_mps2_pinyin</item>
+        <item>@string/bopomofo_keyboard_layout_carpalx</item>
+        <item>@string/bopomofo_keyboard_layout_colemak_dh_ansi</item>
+        <item>@string/bopomofo_keyboard_layout_colemak_dh_orth</item>
+        <item>@string/bopomofo_keyboard_layout_workman</item>
+        <item>@string/bopomofo_keyboard_layout_colemak</item>
+    </string-array>
+    <string name="single_shift_mode_switch_setting">單擊 Shift 切換中／英</string>
+</resources>
