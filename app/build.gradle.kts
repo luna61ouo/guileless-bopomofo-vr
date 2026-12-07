@@ -13,11 +13,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.ghostsinthelab.apps.guilelessbopomofo"
+        applicationId = "org.ghostsinthelab.apps.guilelessbopomofo.vr"
         minSdk = 23
         targetSdk = 37
-        versionCode = 214
-        versionName = "4.0.10-luna5"
+        versionCode = 215
+        versionName = "4.0.10-luna6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // jniLibs-swap: native build removed; prebuilt .so committed under src/main/jniLibs

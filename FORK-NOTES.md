@@ -27,7 +27,12 @@ Meant for a **physical (Bluetooth) keyboard** used inside a Quest headset:
    (time-distinguished). (`onKeyDown`/`onKeyUp` + a `shiftConsumed` flag.)
 5. **Setting for #4** — a "Single-tap Shift toggles Chinese/English" switch on the physical-keyboard
    settings page (off by default). (`USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH`.)
-6. Version bumped to `4.0.10-luna5` (`versionCode 214`).
+6. Version `4.0.10-luna6` (`versionCode 215`). Since luna6 the package name is
+   `org.ghostsinthelab.apps.guilelessbopomofo.vr`, so this fork no longer collides with the
+   official F-Droid / Google Play build, and releases are signed with a key used only for this
+   fork. **Upgrading from luna5 or earlier:** uninstall the old one first
+   (`adb uninstall org.ghostsinthelab.apps.guilelessbopomofo`), install luna6, then enable it
+   again in the keyboard settings.
 
 ## Building without the NDK / Rust toolchain (jniLibs-swap)
 
