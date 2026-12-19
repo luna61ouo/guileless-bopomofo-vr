@@ -53,7 +53,7 @@ class PhysicalKeyboardSettingsFragment : Fragment() {
 
         // Luna Feature 2: single-tap-SHIFT toggle preference
         binding.switchSingleShiftModeSwitch.let {
-            it.isChecked = sharedPreferences.getBoolean(USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH, false)
+            it.isChecked = sharedPreferences.getBoolean(USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH, GuilelessBopomofoEnv.DEFAULT_ENABLE_SINGLE_SHIFT_MODE_SWITCH)
             it.setOnCheckedChangeListener { _, isChecked ->
                 sharedPreferences.edit().putBoolean(USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH, isChecked).apply()
             }

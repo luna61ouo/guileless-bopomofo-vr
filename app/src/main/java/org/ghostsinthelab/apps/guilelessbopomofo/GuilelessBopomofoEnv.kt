@@ -38,6 +38,8 @@ object GuilelessBopomofoEnv {
     const val USER_ENABLE_FLOATING_IME : String = "user_enable_floating_ime"
     const val USER_ENABLE_MIXED_INPUT : String = "user_enable_mixed_input"
     const val USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH : String = "user_enable_single_shift_mode_switch"
+    // Luna: single-tap Shift is the common expectation, so it is on unless the user turns it off
+    const val DEFAULT_ENABLE_SINGLE_SHIFT_MODE_SWITCH : Boolean = true
     const val USER_ENABLE_SPACE_AS_SELECTION : String = "user_enable_space_as_selection"
     const val USER_FULLSCREEN_WHEN_IN_LANDSCAPE : String = "user_fullscreen_when_in_landscape"
     const val USER_FULLSCREEN_WHEN_IN_PORTRAIT : String = "user_fullscreen_when_in_portrait"

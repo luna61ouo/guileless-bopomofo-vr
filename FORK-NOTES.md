@@ -26,7 +26,7 @@ Meant for a **physical (Bluetooth) keyboard** used inside a Quest headset:
    SHIFT toggles Chinese/English. Right-SHIFT long-press still opens frequent candidates
    (time-distinguished). (`onKeyDown`/`onKeyUp` + a `shiftConsumed` flag.)
 5. **Setting for #4** — a "Single-tap Shift toggles Chinese/English" switch on the physical-keyboard
-   settings page (off by default). (`USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH`.)
+   settings page (**on by default** since luna10). (`USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH`.)
 6. **Wrong syllables stay visible** — libchewing silently drops a syllable that has no matching
    character when its tone key is pressed; fast typing can lose several in a row. The fork detects
    the swallow and re-feeds the Bopomofo so it stays in the buffer for correction (like Microsoft
@@ -54,12 +54,12 @@ Meant for a **physical (Bluetooth) keyboard** used inside a Quest headset:
      press Enter to keep them as English.
    - Code: `mixed/MixedComposer.kt` (pure Kotlin, unit-tested in `MixedComposerTest`), wired in
      `GuilelessBopomofoService` (`handleMixedChar`, `handleMixedFunctionKey`).
-10. Version `4.0.10-luna9` (`versionCode 218`). Since luna6 the package name is
+10. Version `4.0.10-luna10` (`versionCode 219`). Since luna6 the package name is
    `org.ghostsinthelab.apps.guilelessbopomofo.vr`, so this fork no longer collides with the
    official F-Droid / Google Play build, and releases are signed with a key used only for this
    fork. **Upgrading from luna5 or earlier:** uninstall the old one first
    (`adb uninstall org.ghostsinthelab.apps.guilelessbopomofo`), install the new one, then enable
-   it again in the keyboard settings. luna6 → luna9 upgrades in place.
+   it again in the keyboard settings. luna6 and later upgrade in place.
 
 ## Building without the NDK / Rust toolchain (jniLibs-swap)
 

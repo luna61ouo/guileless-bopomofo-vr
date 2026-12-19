@@ -394,7 +394,7 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
         // Right SHIFT short-tap = toggle; long-press still triggers RightShift's frequent-candidates (time-distinguished).
         if (keyCode == KEYCODE_SHIFT_LEFT || keyCode == KEYCODE_SHIFT_RIGHT) {
             val heldMs = (event?.eventTime ?: 0L) - (event?.downTime ?: 0L)
-            if (sharedPreferences.getBoolean(USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH, false) &&
+            if (sharedPreferences.getBoolean(USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH, GuilelessBopomofoEnv.DEFAULT_ENABLE_SINGLE_SHIFT_MODE_SWITCH) &&
                 !shiftConsumed && heldMs in 0..SINGLE_SHIFT_MAX_MS
             ) {
                 EventBus.getDefault().post(Events.ToggleKeyboardMainLayoutMode())
