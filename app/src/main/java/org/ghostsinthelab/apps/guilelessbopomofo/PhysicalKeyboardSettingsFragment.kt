@@ -30,6 +30,8 @@ import androidx.fragment.app.Fragment
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.APP_SHARED_PREFERENCES
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_CANDIDATE_SELECTION_KEYS_OPTION
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_CONVERSION_ENGINE_WHEN_USING_PHYSICAL_KEYBOARD
+import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_FLOATING_IME
+import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_MIXED_INPUT
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_PHYSICAL_KEYBOARD_LAYOUT
 import org.ghostsinthelab.apps.guilelessbopomofo.databinding.FragmentPhysicalKeyboardSettingsBinding
@@ -54,6 +56,22 @@ class PhysicalKeyboardSettingsFragment : Fragment() {
             it.isChecked = sharedPreferences.getBoolean(USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH, false)
             it.setOnCheckedChangeListener { _, isChecked ->
                 sharedPreferences.edit().putBoolean(USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH, isChecked).apply()
+            }
+        }
+
+        // Luna Feature 5: floating IME toggle (don't push the app window while typing)
+        binding.switchFloatingIme.let {
+            it.isChecked = sharedPreferences.getBoolean(USER_ENABLE_FLOATING_IME, true)
+            it.setOnCheckedChangeListener { _, isChecked ->
+                sharedPreferences.edit().putBoolean(USER_ENABLE_FLOATING_IME, isChecked).apply()
+            }
+        }
+
+        // Luna Feature 6: mixed English/Bopomofo typing (off by default)
+        binding.switchMixedInput.let {
+            it.isChecked = sharedPreferences.getBoolean(USER_ENABLE_MIXED_INPUT, false)
+            it.setOnCheckedChangeListener { _, isChecked ->
+                sharedPreferences.edit().putBoolean(USER_ENABLE_MIXED_INPUT, isChecked).apply()
             }
         }
 

@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.APP_SHARED_PREFERENCES
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.SAME_HAPTIC_FEEDBACK_TO_FUNCTION_BUTTONS
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_CANDIDATE_SELECTION_KEYS_OPTION
+import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_FLOATING_IME
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_CONVERSION_ENGINE
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_CONVERSION_ENGINE_WHEN_USING_PHYSICAL_KEYBOARD
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_DISPLAY_ETEN26_QWERTY_LAYOUT
@@ -59,6 +60,7 @@ import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_DISPL
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_DOUBLE_TOUCH_IME_SWITCH
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_IME_SWITCH
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH
+import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_MIXED_INPUT
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_ENABLE_SPACE_AS_SELECTION
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_FULLSCREEN_WHEN_IN_LANDSCAPE
 import org.ghostsinthelab.apps.guilelessbopomofo.GuilelessBopomofoEnv.USER_FULLSCREEN_WHEN_IN_PORTRAIT
@@ -73,6 +75,9 @@ import org.ghostsinthelab.apps.guilelessbopomofo.buffers.PreEditBufferTextView
 import org.ghostsinthelab.apps.guilelessbopomofo.databinding.ImeLayoutBinding
 import org.ghostsinthelab.apps.guilelessbopomofo.enums.DirectionKey
 import org.ghostsinthelab.apps.guilelessbopomofo.enums.Layout
+import org.ghostsinthelab.apps.guilelessbopomofo.mixed.Dachen
+import org.ghostsinthelab.apps.guilelessbopomofo.mixed.MixedAction
+import org.ghostsinthelab.apps.guilelessbopomofo.mixed.MixedInput
 import org.ghostsinthelab.apps.guilelessbopomofo.enums.SelectionKeys
 import org.ghostsinthelab.apps.guilelessbopomofo.events.Events
 import org.ghostsinthelab.apps.guilelessbopomofo.keys.physical.CapsLock
@@ -130,6 +135,7 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
     override fun onCreate() {
         Log.d(logTag, "onCreate()")
         super.onCreate()
+        MixedInput.init(applicationContext)
 
         if (Build.MANUFACTURER == "Google" && Build.BOARD.startsWith("goldfish_")) {
             deviceIsEmulator = true
@@ -157,26 +163,8 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
                 Log.d(logTag, "Chewing context ptr: $it")
             }
 
-            if (sharedPreferences.getBoolean(USER_ENABLE_SPACE_AS_SELECTION, true)) {
-                ChewingBridge.chewing.setSpaceAsSelection(1)
-            }
-
-            if (sharedPreferences.getBoolean(USER_PHRASE_CHOICE_REARWARD, false)) {
-                ChewingBridge.chewing.setPhraseChoiceRearward(1)
-            }
-
-            // set conversion engine (traditional, fuzzy or default (chewing))
-            applyConversionEngine()
-
+            applyChewingEngineConfig()
             ChewingBridge.chewing.setChiEngMode(ChiEngMode.CHINESE.mode)
-            ChewingBridge.chewing.setCandPerPage(CANDIDATES_PER_PAGE)
-            ChewingBridge.chewing.configSetInt("chewing.sort_candidates_by_frequency", 1)
-
-            sharedPreferences.getString(
-                USER_CANDIDATE_SELECTION_KEYS_OPTION, SelectionKeys.NUMBER_ROW.set
-            )?.let {
-                ChewingBridge.chewing.setSelKey(SelectionKeys.valueOf(it).keys, CANDIDATES_PER_PAGE)
-            }
         } catch (exception: UnsatisfiedLinkError) {
             ChewingBridge.chewing.context = 0
             val exceptionDescription: String = getString(R.string.libchewing_init_fail, exception.message)
@@ -231,6 +219,26 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
         return false
     }
 
+    // Luna Feature 5: floating IME — report zero insets so the app window is never
+    // resized/panned while typing (the composing/candidate area grows the IME window,
+    // which on Quest squeezes the app panel upward and hides its toolbar). Touches are
+    // confined to the actual keyboard view; everything above it passes through.
+    override fun onComputeInsets(outInsets: Insets) {
+        super.onComputeInsets(outInsets)
+        if (!sharedPreferences.getBoolean(USER_ENABLE_FLOATING_IME, true)) return
+        if (!::viewBinding.isInitialized) return
+        val decorHeight = window?.window?.decorView?.height ?: return
+        val root = viewBinding.root
+        val location = IntArray(2)
+        root.getLocationInWindow(location)
+        outInsets.contentTopInsets = decorHeight
+        outInsets.visibleTopInsets = decorHeight
+        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
+        outInsets.touchableRegion.set(
+            location[0], location[1], location[0] + root.width, location[1] + root.height
+        )
+    }
+
     override fun onCreateInputView(): View {
         Log.d(logTag, "onCreateInputView()")
         viewBinding = ImeLayoutBinding.inflate(this.layoutInflater)
@@ -282,12 +290,14 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
             }
         }
 
+        MixedInput.composer?.reset()
         viewBinding.keyboardPanel.switchToLayout(Layout.MAIN)
         EventBus.getDefault().post(Events.UpdateBufferViews())
     }
 
     override fun onFinishInput() {
         super.onFinishInput()
+        MixedInput.composer?.reset()
         Log.d(logTag, "onFinishInput()")
     }
 
@@ -332,6 +342,11 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
             (event.isAltPressed || event.isShiftPressed || event.isCtrlPressed)
         ) {
             return super.onKeyDown(keyCode, event)
+        }
+
+        // Luna mixed input: Space / Enter / Backspace act on the English buffer first.
+        if (event != null && handleMixedFunctionKey(keyCode, event)) {
+            return true
         }
 
         // handles physical functional keys
@@ -436,6 +451,7 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
     override fun onWindowHidden() {
         super.onWindowHidden()
         Log.d(logTag, "onWindowHidden()")
+        flushUserDictIfDirty()
     }
 
     override fun onWindowShown() {
@@ -451,6 +467,57 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
             applyConversionEngine()
         }
         Log.d(logTag, "onFinishInputView()")
+    }
+
+    // Engine options reset on every chewing connect(); shared by onCreate and the
+    // user-dictionary flush reconnect below.
+    private fun applyChewingEngineConfig() {
+        if (sharedPreferences.getBoolean(USER_ENABLE_SPACE_AS_SELECTION, true)) {
+            ChewingBridge.chewing.setSpaceAsSelection(1)
+        }
+
+        if (sharedPreferences.getBoolean(USER_PHRASE_CHOICE_REARWARD, false)) {
+            ChewingBridge.chewing.setPhraseChoiceRearward(1)
+        }
+
+        // set conversion engine (traditional, fuzzy or default (chewing))
+        applyConversionEngine()
+
+        ChewingBridge.chewing.setCandPerPage(CANDIDATES_PER_PAGE)
+        ChewingBridge.chewing.configSetInt("chewing.sort_candidates_by_frequency", 1)
+
+        sharedPreferences.getString(
+            USER_CANDIDATE_SELECTION_KEYS_OPTION, SelectionKeys.NUMBER_ROW.set
+        )?.let {
+            ChewingBridge.chewing.setSelKey(SelectionKeys.valueOf(it).keys, CANDIDATES_PER_PAGE)
+        }
+    }
+
+    // Luna Feature 4: libchewing 0.13 only writes the user dictionary (learned
+    // character/phrase choices) to disk on a graceful chewing_delete(). On Quest the
+    // IME service is usually killed without onDestroy(), so selections were never
+    // persisted. Flush by delete+reconnect at a safe moment: keyboard hidden, buffers
+    // empty, and only when something was committed since the last flush.
+    private fun flushUserDictIfDirty() {
+        if (!ChewingUtil.userDictDirty) return
+        if (ChewingBridge.chewing.context == 0L) return
+        if (ChewingUtil.anyBufferIsNotEmpty()) return
+        try {
+            val chiEngMode = ChewingBridge.chewing.getChiEngMode()
+            val shapeMode = ChewingBridge.chewing.getShapeMode()
+            val kbType = ChewingBridge.chewing.getKBType()
+            ChewingBridge.chewing.delete()
+            ChewingBridge.chewing.context = 0
+            ChewingBridge.chewing.connect(applicationInfo.dataDir)
+            applyChewingEngineConfig()
+            ChewingBridge.chewing.setChiEngMode(chiEngMode)
+            ChewingBridge.chewing.setShapeMode(shapeMode)
+            ChewingBridge.chewing.setKBType(kbType)
+            ChewingUtil.userDictDirty = false
+            Log.d(logTag, "user dictionary flushed to disk")
+        } catch (e: Exception) {
+            Log.e(logTag, "Failed to flush user dictionary", e)
+        }
     }
 
     private fun applyConversionEngine() {
@@ -526,13 +593,22 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
 
         if (handleCtrlKeySequence(event)) return
 
+        if (handleMixedChar(event, keyPressed)) {
+            releaseShiftKeyIfNeeded()
+            return
+        }
+
         // If in candidate selection window, the selection keys have to be mapped to DVORAK layout
         // TODO: This should be resolved in the future, in libchewing.
         if (ChewingBridge.chewing.getKBString() == BopomofoPhysicalKeyboards.KB_DVORAK_HSU.layout && viewBinding.keyboardPanel.currentLayout == Layout.CANDIDATES) {
             keyPressed = ChewingUtil.qwertyToDvorakKeyMapping(keyPressed)
         }
 
+        // Luna Feature 3: if this key completed a syllable that has no matching character,
+        // libchewing drops it silently — restore it so it stays visible like Microsoft Zhuyin.
+        val syllableSnapshot = ChewingUtil.snapshotSyllable()
         ChewingBridge.chewing.handleDefault(keyPressed)
+        ChewingUtil.restoreSyllableIfSwallowed(syllableSnapshot)
         EventBus.getDefault().post(Events.UpdateBufferViews())
         EventBus.getDefault().post(Events.UpdateCursorPosition())
 
@@ -575,6 +651,73 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
             }
         }
         return true
+    }
+
+    // ---- Luna mixed input（中英混打，規則見 FORK-NOTES.md 第 9 項）----
+    private fun mixedActive(): Boolean =
+        MixedInput.composer != null &&
+            sharedPreferences.getBoolean(USER_ENABLE_MIXED_INPUT, false) &&
+            physicalKeyboardPresented &&
+            ChewingBridge.chewing.getChiEngMode() == ChiEngMode.CHINESE.mode &&
+            ChewingBridge.chewing.getKBString() == BopomofoPhysicalKeyboards.KB_DEFAULT.layout &&
+            viewBinding.keyboardPanel.currentLayout != Layout.CANDIDATES &&
+            viewBinding.keyboardPanel.currentLayout != Layout.SYMBOLS
+
+    private fun handleMixedChar(event: KeyEvent, c: Char): Boolean {
+        if (event.isAltPressed || event.isMetaPressed || !mixedActive()) return false
+        val composer = MixedInput.composer ?: return false
+        // 緩衝區空的時候，標點交給原本的流程（Shift+符號 → 全形中文標點）
+        if (composer.isEmpty && c !in Dachen.keyToSymbol && !c.isLetterOrDigit()) return false
+        // 保險：注音區還有半個音時走原流程
+        if (ChewingBridge.chewing.bopomofoStringStatic().isNotEmpty()) return false
+        return applyMixedAction(composer.onChar(c))
+    }
+
+    private fun handleMixedFunctionKey(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.isAltPressed || event.isShiftPressed || event.isCtrlPressed) return false
+        if (keyCode != KeyEvent.KEYCODE_SPACE && keyCode != KEYCODE_ENTER && keyCode != KeyEvent.KEYCODE_DEL) return false
+        if (!mixedActive()) return false
+        val composer = MixedInput.composer ?: return false
+        if (composer.isEmpty) return false
+        val action = when (keyCode) {
+            KeyEvent.KEYCODE_SPACE -> composer.onSpace()
+            KEYCODE_ENTER -> composer.onEnter()
+            else -> composer.onBackspace()
+        }
+        return applyMixedAction(action)
+    }
+
+    private fun applyMixedAction(action: MixedAction): Boolean {
+        when (action) {
+            is MixedAction.Pending -> {}
+            is MixedAction.Convert -> action.syllable.keys.forEach {
+                if (it == ' ') ChewingBridge.chewing.handleSpace() else ChewingBridge.chewing.handleDefault(it)
+            }
+            is MixedAction.CommitText -> {
+                commitChewingPreeditNow()
+                currentInputConnection?.commitText(action.text, 1)
+            }
+            MixedAction.PassThrough -> return false
+        }
+        EventBus.getDefault().post(Events.UpdateBufferViews())
+        EventBus.getDefault().post(Events.UpdateCursorPosition())
+        return true
+    }
+
+    /** 已轉好的中文要先同步送出，英文才會接在後面（UpdateBufferViews 是非同步的）。 */
+    private fun commitChewingPreeditNow() {
+        val chewing = ChewingBridge.chewing
+        if (chewing.commitCheck() == 1) {
+            currentInputConnection?.commitText(chewing.commitString(), 1)
+            chewing.ack()
+        }
+        if (chewing.bufferLen() == 0) return
+        chewing.commitPreeditBuf()
+        if (chewing.commitCheck() == 1) {
+            currentInputConnection?.commitText(chewing.commitString(), 1)
+            chewing.ack()
+            ChewingUtil.userDictDirty = true
+        }
     }
 
     private fun releaseShiftKeyIfNeeded() {
@@ -653,6 +796,7 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
         currentInputConnection?.commitText(
             ChewingBridge.chewing.commitString(), 1
         )
+        ChewingUtil.userDictDirty = true
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -819,6 +963,7 @@ class GuilelessBopomofoService : InputMethodService(), CoroutineScope, SharedPre
 
     // triggered if any sharedPreference has been changed
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (key == USER_ENABLE_MIXED_INPUT) MixedInput.composer?.reset()
         when (key) {
             // Reload the main layout
             USER_SOFT_KEYBOARD_LAYOUT,

@@ -1,6 +1,7 @@
 > 🥽 **Fork for Meta Quest / VR** — a fork of [GuilelessBopomofo](https://github.com/hiroshiyui/GuilelessBopomofo)
 > 4.0.10 with Horizon OS adaptations: VR keyboard-height fix, `ALT/SHIFT/CTRL+ENTER` newline
-> passthrough, `CTRL`+symbol punctuation, single-tap-SHIFT 中/英 toggle. See
+> passthrough, `CTRL`+symbol punctuation, single-tap-SHIFT 中/英 toggle, floating keyboard,
+> and an optional **中英混打 mixed English/Bopomofo mode** for physical keyboards. See
 > **[FORK-NOTES.md](FORK-NOTES.md)**. All credit to the original author. GPL-3.0.
 
 ---

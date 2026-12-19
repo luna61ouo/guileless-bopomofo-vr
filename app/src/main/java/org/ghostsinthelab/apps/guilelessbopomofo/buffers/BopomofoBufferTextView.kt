@@ -39,7 +39,9 @@ class BopomofoBufferTextView(context: Context, attrs: AttributeSet) :
     }
 
     override fun update() {
-        this@BopomofoBufferTextView.text = ChewingBridge.chewing.bopomofoStringStatic()
+        // Luna mixed input: 英文緩衝區接在注音後面顯示
+        this@BopomofoBufferTextView.text =
+            ChewingBridge.chewing.bopomofoStringStatic() + org.ghostsinthelab.apps.guilelessbopomofo.mixed.MixedInput.pending
     }
 
     inner class MyGestureListener : GestureListener()

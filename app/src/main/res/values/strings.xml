@@ -175,4 +175,6 @@
         <item>@string/bopomofo_keyboard_layout_colemak</item>
     </string-array>
     <string name="single_shift_mode_switch_setting">Single-tap Shift toggles Chinese/English</string>
+    <string name="floating_ime_setting">Floating keyboard (don’t push app window while typing)</string>
+    <string name="mixed_input_setting">Mixed English/Bopomofo typing (Dachen layout): type freely, keys that spell a Bopomofo syllable become Chinese, Enter sends English</string>
 </resources>

@@ -176,4 +176,6 @@
         <item>@string/bopomofo_keyboard_layout_colemak</item>
     </string-array>
     <string name="single_shift_mode_switch_setting">單擊 Shift 切換中／英</string>
+    <string name="floating_ime_setting">浮動鍵盤（打字時不推擠 App 畫面）</string>
+    <string name="mixed_input_setting">中英混打（大千排列）：直接打英文，拼得出注音就變中文，按 Enter 送出英文</string>
 </resources>

@@ -27,12 +27,39 @@ Meant for a **physical (Bluetooth) keyboard** used inside a Quest headset:
    (time-distinguished). (`onKeyDown`/`onKeyUp` + a `shiftConsumed` flag.)
 5. **Setting for #4** — a "Single-tap Shift toggles Chinese/English" switch on the physical-keyboard
    settings page (off by default). (`USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH`.)
-6. Version `4.0.10-luna6` (`versionCode 215`). Since luna6 the package name is
+6. **Wrong syllables stay visible** — libchewing silently drops a syllable that has no matching
+   character when its tone key is pressed; fast typing can lose several in a row. The fork detects
+   the swallow and re-feeds the Bopomofo so it stays in the buffer for correction (like Microsoft
+   Zhuyin). Dachen layout only. (`ChewingUtil.snapshotSyllable()/restoreSyllableIfSwallowed()`.)
+7. **Learned phrases actually get saved** — libchewing only writes the user dictionary on a graceful
+   `chewing_delete()`, but Horizon OS kills the IME service without `onDestroy`. The fork flushes
+   the dictionary when the keyboard is hidden and something was committed. (`onWindowHidden()`.)
+8. **Floating keyboard** — the IME no longer pushes the app window up while the composing /
+   candidate rows grow (Quest panels were being shoved off-screen). Switch on the physical-keyboard
+   settings page, **on by default**. (`onComputeInsets()`, `USER_ENABLE_FLOATING_IME`.)
+9. **Mixed English / Bopomofo typing (中英混打)** — switch on the physical-keyboard settings page,
+   **off by default**. Dachen layout, physical keyboard only. Just type; text shows as English
+   until the keys spell a syllable:
+   - A tone key (`3 4 6 7`) ends a syllable. Keys before it may be in **any order** — each
+     Dachen key belongs to exactly one slot (initial / medial / final), so `lc3` = `cl3` = 好.
+   - From the tone key the fork walks back, stops when a slot is filled twice (the key nearer the
+     tone wins), and takes the longest valid syllable. **Everything before it is dropped** as noise
+     (`dcl3`, `asdjakfcl3`, even `hellocl3` → 好).
+   - **Space** is both the 1st tone and a word separator: it becomes the 1st tone only if the whole
+     pending run is exactly one valid syllable (any order, nothing dropped); otherwise the text is
+     sent as English with the space.
+   - **Enter** sends the pending text as English.
+   - Known trade-offs (Chinese first): a few short English words become Chinese with a trailing
+     space (`u`→一, `no`/`on`→塞, `up`→因), and digit runs can spell syllables (`104`→辦) —
+     press Enter to keep them as English.
+   - Code: `mixed/MixedComposer.kt` (pure Kotlin, unit-tested in `MixedComposerTest`), wired in
+     `GuilelessBopomofoService` (`handleMixedChar`, `handleMixedFunctionKey`).
+10. Version `4.0.10-luna9` (`versionCode 218`). Since luna6 the package name is
    `org.ghostsinthelab.apps.guilelessbopomofo.vr`, so this fork no longer collides with the
    official F-Droid / Google Play build, and releases are signed with a key used only for this
    fork. **Upgrading from luna5 or earlier:** uninstall the old one first
-   (`adb uninstall org.ghostsinthelab.apps.guilelessbopomofo`), install luna6, then enable it
-   again in the keyboard settings.
+   (`adb uninstall org.ghostsinthelab.apps.guilelessbopomofo`), install the new one, then enable
+   it again in the keyboard settings. luna6 → luna9 upgrades in place.
 
 ## Building without the NDK / Rust toolchain (jniLibs-swap)
 

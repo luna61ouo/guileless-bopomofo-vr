@@ -191,9 +191,14 @@ object ChewingUtil {
         }
     }
 
+    // Luna Feature 4: set when anything is committed; GuilelessBopomofoService flushes
+    // the user dictionary to disk on window hide when this is true.
+    var userDictDirty = false
+
     fun handleEnterAction() {
         if (anyBufferIsNotEmpty()) {
             ChewingBridge.chewing.commitPreeditBuf(ChewingBridge.chewing.context)
+            userDictDirty = true
             EventBus.getDefault().post(Events.UpdateBufferViews())
         } else {
             EventBus.getDefault().post(Events.EnterKeyDownWhenBufferIsEmpty())
@@ -202,7 +207,9 @@ object ChewingUtil {
 
     fun handleSpaceAction() {
         if (anyBufferIsNotEmpty()) {
+            val syllableSnapshot = snapshotSyllable()
             ChewingBridge.chewing.handleSpace()
+            restoreSyllableIfSwallowed(syllableSnapshot)
             EventBus.getDefault().post(Events.UpdateBufferViews())
             if (ChewingBridge.chewing.getSpaceAsSelection() == 1 && ChewingBridge.chewing.candTotalChoice() > 0) {
                 openCandidates()
@@ -231,6 +238,45 @@ object ChewingUtil {
         } else {
             ChewingBridge.chewing.handleDefault(',')
         }
+    }
+
+    // Luna Feature 3: keep unmatched syllables in the bopomofo buffer (Microsoft-Zhuyin-like).
+    // libchewing discards the whole syllable when a tone key completes a combination that has
+    // no matching character; on a physical keyboard with fast typing this cascades into several
+    // lost syllables in a row. Detect the swallow (bopomofo buffer went non-empty -> empty while
+    // the pre-edit buffer did not grow and nothing was committed) and re-feed the syllable so it
+    // stays visible for correction. Only KB_DEFAULT (Dachen) has a stable symbol->key mapping;
+    // other layouts keep the original libchewing behavior.
+    private val kbDefaultSymbolToKey: Map<Char, Char> = mapOf(
+        'ㄅ' to '1', 'ㄆ' to 'q', 'ㄇ' to 'a', 'ㄈ' to 'z',
+        'ㄉ' to '2', 'ㄊ' to 'w', 'ㄋ' to 's', 'ㄌ' to 'x',
+        'ㄍ' to 'e', 'ㄎ' to 'd', 'ㄏ' to 'c',
+        'ㄐ' to 'r', 'ㄑ' to 'f', 'ㄒ' to 'v',
+        'ㄓ' to '5', 'ㄔ' to 't', 'ㄕ' to 'g', 'ㄖ' to 'b',
+        'ㄗ' to 'y', 'ㄘ' to 'h', 'ㄙ' to 'n',
+        'ㄧ' to 'u', 'ㄨ' to 'j', 'ㄩ' to 'm',
+        'ㄚ' to '8', 'ㄛ' to 'i', 'ㄜ' to 'k', 'ㄝ' to ',',
+        'ㄞ' to '9', 'ㄟ' to 'o', 'ㄠ' to 'l', 'ㄡ' to '.',
+        'ㄢ' to '0', 'ㄣ' to 'p', 'ㄤ' to ';', 'ㄥ' to '/', 'ㄦ' to '-',
+        'ˊ' to '6', 'ˇ' to '3', 'ˋ' to '4', '˙' to '7',
+    )
+
+    data class SyllableSnapshot(val bopomofo: String, val bufferLen: Int)
+
+    fun snapshotSyllable(): SyllableSnapshot = SyllableSnapshot(
+        ChewingBridge.chewing.bopomofoStringStatic(),
+        ChewingBridge.chewing.bufferLen()
+    )
+
+    fun restoreSyllableIfSwallowed(snapshot: SyllableSnapshot): Boolean {
+        if (snapshot.bopomofo.isEmpty()) return false
+        if (ChewingBridge.chewing.bopomofoStringStatic().isNotEmpty()) return false
+        if (ChewingBridge.chewing.bufferLen() != snapshot.bufferLen) return false
+        if (ChewingBridge.chewing.commitCheck() == 1) return false
+        if (ChewingBridge.chewing.getKBString() != BopomofoPhysicalKeyboards.KB_DEFAULT.layout) return false
+        val keys = snapshot.bopomofo.map { kbDefaultSymbolToKey[it] ?: return false }
+        keys.forEach { ChewingBridge.chewing.handleDefault(it) }
+        return true
     }
 
     private val dvorakKeysList: List<Char> = listOf(

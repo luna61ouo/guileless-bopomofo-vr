@@ -35,6 +35,8 @@ object GuilelessBopomofoEnv {
     const val USER_DISPLAY_HSU_QWERTY_LAYOUT : String = "user_display_hsu_qwerty_layout"
     const val USER_ENABLE_DOUBLE_TOUCH_IME_SWITCH : String = "user_enable_double_touch_ime_switch"
     const val USER_ENABLE_IME_SWITCH : String = "user_enable_ime_switch"
+    const val USER_ENABLE_FLOATING_IME : String = "user_enable_floating_ime"
+    const val USER_ENABLE_MIXED_INPUT : String = "user_enable_mixed_input"
     const val USER_ENABLE_SINGLE_SHIFT_MODE_SWITCH : String = "user_enable_single_shift_mode_switch"
     const val USER_ENABLE_SPACE_AS_SELECTION : String = "user_enable_space_as_selection"
     const val USER_FULLSCREEN_WHEN_IN_LANDSCAPE : String = "user_fullscreen_when_in_landscape"
